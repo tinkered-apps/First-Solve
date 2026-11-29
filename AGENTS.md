@@ -16,8 +16,10 @@ npm run deploy                    # npm test, then wrangler deploy
 - Deploys: Worker `first-solve`, custom domain `firstsolve.tinkered.app`, one environment (no data,
   no migrations). Workers Builds (Worker settings, Builds) deploys pushes to `main` with an empty
   build command and `npm run deploy` as the deploy command; other branches run `npm test` only.
-- Playwright is not part of the deploy gate: the Workers Builds image cannot start Chromium (no
-  root, no system libraries). Run `npm run test:e2e` locally before pushing UI changes.
+- The Workers Builds image cannot start Chromium (no root, no system libraries), so run
+  `npm run test:e2e` locally before pushing UI changes. CI (`.github/workflows/ci.yml`) runs
+  `npm test` and `npm run test:e2e` on every pull request, and the `main` ruleset requires its
+  `test` check before a squash merge.
 - `allowScripts` in `package.json` pins the `esbuild` and `workerd` versions whose install scripts
   npm may run. Update it when a Wrangler upgrade changes those versions.
 
@@ -63,7 +65,10 @@ npm run deploy                    # npm test, then wrangler deploy
 - **Theme.** `data-theme` on `<html>` is `light` or `dark`; absent means follow the system. Dark
   tokens live in two identical blocks in `public/css/style.css`; change both.
 - **Security headers.** `public/_headers` sets a strict CSP (`script-src 'self'`): no inline scripts,
-  no external origins. Inline styles are allowed. `npm run test:e2e` fails on a CSP violation.
+  no external origins, and `style-src 'self'`: no `style` attributes or `<style>` blocks in pages or
+  generated markup (use classes or `data-*` attributes with CSS; cubing styles its player through
+  constructed stylesheets, which the CSP allows). `scripts/check.js` checks the source and
+  `npm run test:e2e` fails on a CSP violation.
 - **Footer.** The credit reads "First Solve vX.XX by Kuba · tinkered.app · Privacy": Kuba links to
   `mailto:kuba@tinkered.app`, tinkered.app to `https://tinkered.app`, Privacy to `privacy.html`.
   The tinkered.app logo is inlined (`TINKERED_LOGO` in `app.js`), so nothing loads from another

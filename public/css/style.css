@@ -551,7 +551,35 @@ body[data-view="home"] .brand-name { visibility: hidden; }
   hyphens: auto;
 }
 
+/* Values the markup used to carry in style attributes; the CSP allows none. */
+[data-accent="white"]  { --accent: var(--c-white); }
+[data-accent="yellow"] { --accent: var(--c-yellow); }
+[data-accent="red"]    { --accent: var(--c-red); }
+[data-accent="orange"] { --accent: var(--c-orange); }
+[data-accent="blue"]   { --accent: var(--c-blue); }
+[data-accent="green"]  { --accent: var(--c-green); }
+.face .fc-plastic { fill: var(--plastic); }
+.face .fc-p2 { fill: var(--plastic-2); }
+.face .fc-p3 { fill: var(--plastic-3); }
+.face .fc-w { fill: var(--c-white); }
+.face .fc-y { fill: var(--c-yellow); }
+.face .fc-r { fill: var(--c-red); }
+.face .fc-o { fill: var(--c-orange); }
+.face .fc-b { fill: var(--c-blue); }
+.face .fc-g { fill: var(--c-green); }
+.face .fc-k { fill: currentColor; }
+/* the eight steps ring the cube, clockwise from the top left */
+.sticker[data-ring="0"] { grid-area: 1 / 1; --i: 0; }
+.sticker[data-ring="1"] { grid-area: 1 / 2; --i: 1; }
+.sticker[data-ring="2"] { grid-area: 1 / 3; --i: 2; }
+.sticker[data-ring="3"] { grid-area: 2 / 3; --i: 3; }
+.sticker[data-ring="4"] { grid-area: 3 / 3; --i: 4; }
+.sticker[data-ring="5"] { grid-area: 3 / 2; --i: 5; }
+.sticker[data-ring="6"] { grid-area: 3 / 1; --i: 6; }
+.sticker[data-ring="7"] { grid-area: 2 / 1; --i: 7; }
+
 .face-center {
+  grid-area: 2 / 2;
   position: relative;
   border-radius: clamp(10px, 1.8vw, 20px);
   background: var(--plastic-2);
