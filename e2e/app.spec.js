@@ -33,6 +33,7 @@ test("home opens in English with the 3D cube and no horizontal scroll", async ({
   const problems = watch(page);
   const res = await page.goto("/");
   expect(res.headers()["content-security-policy"]).toContain("script-src 'self';");
+  expect(res.headers()["content-security-policy"]).not.toContain("unsafe-inline");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Let's go!")).toBeVisible();

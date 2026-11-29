@@ -6,7 +6,7 @@
   "use strict";
 
   // Version shown in the footer; CACHE in sw.js carries the same number (see AGENTS.md).
-  const APP_VERSION = "1.03";
+  const APP_VERSION = "1.04";
 
   const dicts = { pl: window.I18N_PL, en: window.I18N_EN };
   const steps = window.STEPS;
@@ -85,18 +85,25 @@ const FACE_TICKS = {
   ]
 };
 
+/* A step's accent color as an attribute: style.css maps data-accent to
+ * --accent, since the CSP allows no style attributes. */
+function accentOf(color) {
+  return `data-accent="${/--c-([a-z]+)/.exec(color)[1]}"`;
+}
+
 function faceChart(stepId, size) {
   const cells = STEP_FACE[stepId] || ".........";
-  let out = `<rect x="-1" y="-1" width="32" height="32" rx="4" style="fill:var(--plastic)"/>`;
+  // Fills come from classes in style.css: the CSP allows no style attributes.
+  let out = `<rect x="-1" y="-1" width="32" height="32" rx="4" class="fc-plastic"/>`;
   for (let i = 0; i < 9; i++) {
     const c = cells[i];
     const x = (i % 3) * 10 + 0.75;
     const y = Math.floor(i / 3) * 10 + 0.75;
-    const fill = c === "k" ? "var(--plastic-3)" : FACE[c] || "var(--plastic-2)";
-    out += `<rect x="${x}" y="${y}" width="8.5" height="8.5" rx="2" style="fill:${fill}"/>`;
+    const fill = c === "k" ? "fc-p3" : FACE[c] ? `fc-${c}` : "fc-p2";
+    out += `<rect x="${x}" y="${y}" width="8.5" height="8.5" rx="2" class="${fill}"/>`;
   }
   for (const [box, col] of FACE_TICKS[stepId] || [])
-    out += `<rect ${box} style="fill:${FACE[col]}"/>`;
+    out += `<rect ${box} class="fc-${col}"/>`;
   return `<svg class="face" width="${size}" height="${size}" viewBox="-6 -6 42 42" aria-hidden="true">${out}</svg>`;
 }
 
@@ -366,7 +373,7 @@ function renderLessonTop(step) {
         i === stepIdx ? "is-current" : ""
       ].join(" ");
       return (
-        `<a class="${cls}" href="#/krok/${s.id}" style="--accent:${s.color}" data-tone="${toneOf(s)}"` +
+        `<a class="${cls}" href="#/krok/${s.id}" ${accentOf(s.color)} data-tone="${toneOf(s)}"` +
         `${i === stepIdx ? ' aria-current="step"' : ""} aria-label="${t("lesson.step")} ${i + 1}: ${t(s.id + ".name")}">` +
         `${done.has(s.id) && i !== stepIdx ? ICON.check(12) : i + 1}</a>`
       );
@@ -400,7 +407,7 @@ function renderDock(step, done) {
     : `<button type="button" class="btn btn-primary dock-next" id="slide-next">${t("lesson.next")}${ICON.next()}</button>`;
 
   document.getElementById("lesson-dock").innerHTML = `
-    <div class="dock-inner" style="--accent:${step.color}">
+    <div class="dock-inner" ${accentOf(step.color)}>
       <button type="button" class="btn btn-ghost dock-back" id="slide-back" aria-label="${t("lesson.back")}" ${slideIdx === 0 ? "disabled" : ""}>${ICON.prev()}<span>${t("lesson.back")}</span></button>
       <div class="dock-progress">
         <div class="segs" role="group" aria-label="${t("lesson.jump")}">${segs}</div>
@@ -470,7 +477,7 @@ function renderLesson() {
     }
     pane.innerHTML = `
       <div class="slide slide-done">
-        <div class="done-badge" style="--accent:${step.color}" data-tone="${toneOf(step)}">
+        <div class="done-badge" ${accentOf(step.color)} data-tone="${toneOf(step)}">
           ${faceChart(step.id, 44)}
           <span>${ICON.check(14)}${t(step.id + ".name")} · ${t("lesson.stepDone")}</span>
         </div>
@@ -585,11 +592,6 @@ function firstUndoneStep() {
 }
 
 /* the steps run clockwise around the centre, like stickers round a centre piece */
-const RING = [
-  [1, 1], [1, 2], [1, 3],
-  [2, 3], [3, 3], [3, 2],
-  [3, 1], [2, 1]
-];
 
 function renderHome() {
   const done = getProgress();
@@ -607,10 +609,9 @@ function renderHome() {
         : isNext
           ? `<span class="sticker-badge sticker-here">${t("home.marker")}</span>`
           : "";
-      const [r, c] = RING[i];
       return `
         <a class="sticker ${state}" href="#/krok/${step.id}" data-tone="${toneOf(step)}"
-           style="--accent:${step.color};grid-area:${r} / ${c};--i:${i}">
+           ${accentOf(step.color)} data-ring="${i}">
           <span class="sticker-top">
             <span class="sticker-num">${i + 1}</span>
             ${badge}
@@ -636,7 +637,7 @@ function renderHome() {
       </a>
       <div class="home-progress" aria-label="${t("home.worked")} ${done.size}/${steps.length}">
         <span class="home-progress-bar" aria-hidden="true">${steps
-          .map((s) => `<i class="${done.has(s.id) ? "on" : ""}" style="--accent:${s.color}"></i>`)
+          .map((s) => `<i class="${done.has(s.id) ? "on" : ""}" ${accentOf(s.color)}></i>`)
           .join("")}</span>
         <span>${t("home.worked")}: <b>${done.size}/${steps.length}</b></span>
       </div>
@@ -644,7 +645,7 @@ function renderHome() {
     <div class="home-face-wrap">
       <nav class="home-face" aria-label="${t("home.steps.title")}">
         ${stickers}
-        <div class="face-center" style="grid-area:2 / 2">
+        <div class="face-center">
           <twisty-player id="hero-player" background="none" control-panel="none"
             hint-facelets="none" tempo-scale="0.9" visualization="3D"></twisty-player>
         </div>
@@ -741,7 +742,7 @@ function renderCheatsheet() {
           ${g.items
             .map(
               (a) => `
-            <article class="cheat-card" style="--accent:${stepColor[g.step]}">
+            <article class="cheat-card" ${accentOf(stepColor[g.step])}>
               <h3 class="cheat-name">${t(a.key)}</h3>
               ${chipsHtml(a.alg)}
               <div class="cheat-cube" data-setup="${a.setup}" data-alg="${a.alg}"></div>

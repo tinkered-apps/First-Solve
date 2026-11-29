@@ -52,6 +52,12 @@ if (cacheName !== `first-solve-v${appVersion}`)
 for (const f of ["index.html", "privacy.html"])
   if (/<script(?![^>]*\ssrc=)[^>]*>/.test(read(f))) errors.push(`inline script in ${f}: move it to a file`);
 
+/* style-src has no 'unsafe-inline': style attributes and <style> blocks would be
+   ignored. Use classes or data-* attributes with CSS, or set element.style. */
+if (!/style-src 'self';/.test(read("_headers"))) errors.push("_headers: style-src must not allow 'unsafe-inline'");
+for (const f of ["index.html", "privacy.html", "js/app.js", "js/privacy.js", "js/steps.js", "js/theme-init.js", "js/boot-check.js"])
+  if (/<style[\s>]|\sstyle=["'`$]|setAttribute\(\s*['"]style/.test(read(f))) errors.push(`inline style in ${f}: move it to css/style.css`);
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
